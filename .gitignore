@@ -1,0 +1,11 @@
+# Local diaries and test output
+*.html
+!journal.html
+*.jsonl
+*.jsonl.zst
+*.png
+private-note-*.txt
+preview/
+node_modules/
+.DS_Store
+.env*

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dce6e7">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Prompt Diary · 这一年，和 AI 一起</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.58" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.45" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <symbol id="book" viewBox="0 0 32 32"><path d="M3 6.5Q9 5 16 9Q22 5 29 6L30 25Q22 24 16 27Q10 24 2 25Z"/><path d="M16 9V27M6 11L12 13M6 16L11 17M20 12L25 10M20 17L24 16"/></symbol>
+  <symbol id="date" viewBox="0 0 32 32"><path d="M4 7L27 6Q29 6 29 9L28 27Q27 29 24 28L5 28Q3 28 3 25L3 10Q3 7 4 7ZM10 3V10M22 3L22 10M3 13L28 12"/><path d="M16 18Q18 15 20 17Q23 20 16 24Q9 20 12 17Q14 16 16 18Z" fill="currentColor" stroke-width=".9"/></symbol>
+  <symbol id="moon" viewBox="0 0 32 32"><path d="M16 4A12.5 12.5 0 1 0 28 21Q20 24 15 18Q10 11 16 4Z"/><path d="M24 3Q24 10 30 10Q24 10 23 16Q23 11 18 10Q23 9 24 3Z" fill="currentColor" stroke-width="1"/></symbol>
+  <symbol id="letter" viewBox="0 0 32 32"><path d="M3 7L29 7L29 25L3 26Z M4 8L16 18L28 8M4 24L12 15M28 24L20 15"/></symbol>
+  <symbol id="share" viewBox="0 0 32 32"><path d="M16 20V3M9 10L16 3L23 10M6 14H4V26Q4 29 7 29H25Q28 29 28 26V14H26"/></symbol>
+  <symbol id="download" viewBox="0 0 32 32"><path d="M16 3V22M9 15L16 22L23 15M4 22V26Q4 29 7 29H25Q28 29 28 26V22"/></symbol>
+  <symbol id="arrow" viewBox="0 0 48 24"><path d="M3 13Q25 11 42 12M33 4L44 12Q36 16 33 21"/></symbol>
+  <symbol id="star" viewBox="0 0 50 50"><path d="M24 3Q29 20 47 23Q31 27 26 47Q20 28 3 26Q22 21 24 3Z" fill="#ffcf54" stroke="#68462e" stroke-width="2.1"/></symbol>
+  <symbol id="heart" viewBox="0 0 44 42"><path d="M21 38C17 31 -4 20 5 8Q13 0 22 14C28 -2 45 3 40 14Q39 23 21 38Z" stroke="#b83d30" fill="#ee6754"/><path d="M9 15Q10 9 15 12" stroke="#fff2c2"/></symbol>
+  <symbol id="line" viewBox="0 0 250 20"><path d="M3 12Q95 -1 244 9Q173 8 96 17" fill="none" stroke="currentColor" stroke-width="3.2"/></symbol>
+</defs>
+</svg>
+<header>
+  <div class="wordmark">
+    <svg viewBox="0 0 54 49" aria-hidden="true"><g stroke="#253447" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-9,27,24)"><path d="M4 10Q17 8 27 15Q36 9 50 11L51 41Q38 39 27 44Q18 38 3 39Z" fill="#5278aa"/><path d="M6 6Q16 5 27 12Q35 6 48 7V36Q36 35 27 41Q18 35 6 35Z" fill="#fff9e9"/><path d="M27 13L27 40M11 14L20 17M11 20L19 22M11 26L17 27M33 28L41 26" fill="none"/><path d="M34 10L34 21L38 17L41 19L41 8Z" fill="#e66848" stroke-width="1.6"/></g></svg>
+    Prompt Diary
+  </div>
+  <div class="tools">
+    <button id="about" aria-haspopup="dialog">示例手帐 <span aria-hidden="true">i</span></button>
+    <button class="primary" id="shareButton" aria-haspopup="dialog"><svg class="icon"><use href="#share"/></svg>分享手帐</button>
+  </div>
+</header>
+<main aria-label="2026 年度手帐">
+  <div id="frame">
+    <div id="journal">
+      <div class="binding"></div><div class="ribbon"></div>
+      <nav id="tabs" aria-label="手帐目录"></nav>
+      <div class="spread" id="spread"></div>
+      <div id="loops" aria-hidden="true"></div>
+    </div>
+  </div>
+</main>
+<footer>
+  <button id="prev" aria-label="上一页"><svg class="icon"><use href="#arrow"/></svg></button>
+  <div id="progress" aria-live="polite"></div>
+  <button id="next" aria-label="下一页"><svg class="icon"><use href="#arrow"/></svg></button>
+</footer>
+<dialog id="monthDlg" aria-labelledby="monthTitle">
+  <button class="close" aria-label="关闭">×</button>
+  <h2 id="monthTitle"></h2>
+  <div id="dates"></div>
+  <div id="dateNote" aria-live="polite"></div>
+  <button id="peakLink">翻到这一天 →</button>
+</dialog>
+<dialog id="aboutDlg" aria-labelledby="aboutTitle">
+  <button class="close" aria-label="关闭">×</button>
+  <h2 id="aboutTitle">关于这本手帐</h2>
+  <p>这是一本用虚构的 2026 年记录做成的示例。它没有读取你的 Codex 或 Claude Code 历史。</p>
+  <h3>怎样翻页</h3>
+  <p>点彩色书签跳到不同章节，也可以用左右方向键或在纸上左右滑动。点月份能放大日历，选一天就能看当天的消息数。</p>
+  <h3>怎样计算</h3>
+  <p>按当地日期，发过消息就算活跃一天。两个工具在同一天使用只算一天。消息只统计你主动发出的内容，最活跃日按消息数选出。</p>
+  <h3>怎样分享</h3>
+  <p>可选一张插画卡保存到本机。卡片只显示预览中的内容，不含原话、项目名或私人留言。手帐离线运行，没有上传或公开发布功能。</p>
+</dialog>
+<dialog id="shareDlg" aria-labelledby="shareTitle">
+  <button class="close" aria-label="关闭">×</button>
+  <h2 id="shareTitle">挑一张，带走这一年</h2>
+  <div class="choices" aria-label="选择卡片">
+    <button>全年足迹</button><button>最忙一天</button><button>灵感时刻</button>
+  </div>
+  <img id="poster" alt="分享卡预览">
+  <p class="caption">仅含图中内容，原话和留言留在手帐里。</p>
+  <a class="primary" id="save" download><svg class="icon"><use href="#download"/></svg>保存图片 <small>PNG · 1080 × 1440</small></a>
+  <p role="status" id="saveStatus"></p>
+</dialog>
+<img id="typing" hidden alt="" src="@asset(typing.webp)">
+<img id="cats" hidden alt="" src="@asset(chapters.webp)">
+<script>/* APP */</script>
+</body>
+</html>

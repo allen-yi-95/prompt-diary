@@ -1,0 +1,14 @@
+{
+  "name": "prompt-diary",
+  "version": "1.0.0",
+  "description": "An offline illustrated year in review for Codex and Claude Code",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node diary.mjs",
+    "demo": "node diary.mjs --demo --lang en",
+    "test": "node --test test.mjs",
+    "test:ui": "node verify.cjs"
+  }
+}
