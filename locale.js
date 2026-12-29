@@ -26,6 +26,16 @@ function localize() {
         data.zone +
         ' time. Missing or unsupported records can affect these counts.',
     );
+    find('#aboutDlg p').textContent +=
+      data.interactiveOnly !== false
+        ? tr(
+            ' 已排除可识别的自动化任务和 Codex 批处理。',
+            ' Excludes recognized automations and Codex exec runs.',
+          )
+        : tr(
+            ' 统计范围包括自动化任务和 Codex 批处理。',
+            ' Includes automations and Codex exec runs.',
+          );
   }
   find('main').setAttribute('aria-label', data.year + tr(' 年度手帐', ' diary'));
   if (!en) return;

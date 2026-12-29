@@ -101,10 +101,11 @@ function codexTier(row) {
   return -1;
 }
 
-function claudeTurn(row) {
+function claudeTurn(row, interactiveOnly) {
   return (
     row.type === 'user' &&
     row.message?.role === 'user' &&
+    !(interactiveOnly && (row.isAutomation === true || row.source === 'automation')) &&
     !row.isMeta &&
     !row.isSidechain &&
     !row.isCompactSummary &&
@@ -118,7 +119,32 @@ function claudeTurn(row) {
   );
 }
 
-async function readFile(file, tool, stats) {
+const automatedThreads = new Set([
+  'automation',
+  'agent_created_thread',
+  'agent_forked_thread',
+  'guardian_review',
+]);
+
+function skipCodexSession(p, interactiveOnly) {
+  if (
+    p.source?.subagent ||
+    p.source === 'subagent' ||
+    p.thread_source === 'subagent' ||
+    p.parent_thread_id ||
+    p.agent_role
+  )
+    return true;
+  return (
+    interactiveOnly &&
+    (p.source === 'exec' ||
+      p.source === 'automation' ||
+      p.originator === 'codex_exec' ||
+      automatedThreads.has(p.thread_source))
+  );
+}
+
+async function readFile(file, tool, stats, interactiveOnly) {
   const compressed = file.endsWith('.zst');
   if (compressed && !zlib.createZstdDecompress) {
     stats.compressed++;
@@ -144,13 +170,12 @@ async function readFile(file, tool, stats) {
       if (!row || typeof row !== 'object') continue;
       if (tool === 'Codex' && row.type === 'session_meta') {
         const p = row.payload || {};
-        if (p.source?.subagent || p.source === 'subagent' || p.parent_thread_id || p.agent_role)
-          return [];
+        if (skipCodexSession(p, interactiveOnly)) return [];
         session = p.id || p.session_id || file;
         if (p.forked_from_id) forkStart = Date.parse(p.timestamp || row.timestamp) || 0;
         continue;
       }
-      const tier = tool === 'Codex' ? codexTier(row) : claudeTurn(row) ? 0 : -1;
+      const tier = tool === 'Codex' ? codexTier(row) : claudeTurn(row, interactiveOnly) ? 0 : -1;
       if (tier < 0) continue;
       const timestamp = typeof row.timestamp === 'string' ? Date.parse(row.timestamp) : NaN;
       if (!Number.isFinite(timestamp)) {
@@ -159,7 +184,12 @@ async function readFile(file, tool, stats) {
       }
       if (timestamp < forkStart) continue;
       const id = tool === 'Claude Code' ? row.uuid : row.payload?.id || row.payload?.item?.id;
-      tiers[tier].push({ timestamp, id: id || (row.sessionId || session) + '@' + timestamp });
+      // Older Codex releases restart message IDs in each thread.
+      const key =
+        tool === 'Codex'
+          ? JSON.stringify([session, id ?? timestamp])
+          : id || (row.sessionId || session) + '@' + timestamp;
+      tiers[tier].push({ timestamp, id: key });
     }
   } catch {
     stats.unreadable++;
@@ -171,7 +201,13 @@ async function readFile(file, tool, stats) {
   return tiers.find((t) => t.length) || [];
 }
 
-export async function collect({ year, source = 'all', timeZone, env = process.env }) {
+export async function collect({
+  year,
+  source = 'all',
+  timeZone,
+  env = process.env,
+  interactiveOnly = true,
+}) {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',
@@ -196,7 +232,7 @@ export async function collect({ year, source = 'all', timeZone, env = process.en
   for (const [tool, dir] of roots) {
     for await (const file of files(dir, stats)) {
       stats.files++;
-      for (const { id, timestamp } of await readFile(file, tool, stats)) {
+      for (const { id, timestamp } of await readFile(file, tool, stats, interactiveOnly)) {
         const parts = Object.fromEntries(
           formatter.formatToParts(timestamp).map((f) => [f.type, f.value]),
         );
@@ -223,6 +259,7 @@ export async function collect({ year, source = 'all', timeZone, env = process.en
     data.peakTimes = details.get(data.busiest.key);
     data.zone = formatter.resolvedOptions().timeZone;
     data.demo = false;
+    data.interactiveOnly = interactiveOnly;
   }
   return { data, stats };
 }
